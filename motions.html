@@ -5,7 +5,7 @@
 
   <title>超级耿鬼 · 动作预览</title>
   <meta name="theme-color" content="#0b0d1a">
-  <meta name="description" content="竖屏近战生存试玩。拖动摇杆决定方向，迎敌连拍，蓄满影能释放影轮。">
+  <meta name="description" content="竖屏近战生存试玩。拖动定向，迎敌连拍，点按暗涌发射七段光束，蓄满影能释放影轮。">
   <link rel="icon" href="data:,">
 
   <!--http://www.html5rocks.com/en/mobile/mobifying/-->
@@ -128,7 +128,7 @@
 <script src="src/import-map.json" type="systemjs-importmap" charset="utf-8"> </script>
 
 <script>
-    System.import('./index.js').then(function(){return System.import('cc')}).then(window.onGameEngine).catch(window.onGameError)
+    System.import('cc').then(function(cc){cc.game.onPostBaseInitDelegate.add(function(){cc.settings.overrideSettings('assets','preloadBundles',[{"bundle":"main","version":"0b56f866516f"}]);});return System.import('./index.js');}).then(function(){return System.import('cc')}).then(window.onGameEngine).catch(window.onGameError)
 </script>
 
 <style id="motion-styles">
@@ -243,7 +243,7 @@ body.view-ready #GameCanvas{visibility:visible}
         ['standby_loop','待机','待机',361,234,0,47,[]],
         ['run_loop','移动','移动',352,226,0,54,[]],
         ['hit','受击','受击',395,308,-10,56,[]],
-        ['skill1','暗涌','暗涌',914,555,219,65,[58,61,66,71,76,80,83]]
+        ['skill1','暗涌','暗涌 · 七段光束',914,555,219,65,[58,61,66,71,76,80,83]]
     ];
     const digits=n=>String(n).padStart(3,'0');
     let clip,track,frame=0,frames=0,playing=true,mirror=1,rate=1,stamp=0,changed=true;
