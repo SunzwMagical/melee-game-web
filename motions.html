@@ -50,6 +50,9 @@
 #arrival i{display:block;position:relative;overflow:hidden;width:196px;height:3px;margin:16px auto;background:#403452}
 #arrival i::after{content:"";position:absolute;inset:0 auto 0 0;background:#d4aaff;width:46%;animation:travel 1.5s ease-in-out infinite alternate}
 #arrival button{font:inherit;background:#d9baff;border:none;color:#191028;padding:.45em 1.7em;border-radius:.45em;margin-top:12px;cursor:pointer}
+#arrival.entering{place-content:end center;padding-bottom:max(8vh,env(safe-area-inset-bottom));background:linear-gradient(transparent 42%,#080b14 84%)}
+#arrival.entering strong,#arrival.entering span{display:none}
+#arrival.entering #load-message{color:#fff3da;font-weight:700}
 @keyframes travel{to{transform:translateX(118%)}}
 @media(prefers-reduced-motion:reduce){#arrival i::after{animation:none;width:100%}}
 </style>
@@ -61,7 +64,7 @@
  const panel=document.getElementById('arrival'),label=document.getElementById('load-message'),retry=panel.querySelector('button');
  retry.onclick=function(){location.reload()};
  if(location.pathname.endsWith('motions.html'))label.textContent='正在载入角色…';
- const delay=setTimeout(function(){label.textContent='首次加载需要一点时间';retry.hidden=false},16000);
+ let delay=setTimeout(function(){label.textContent='首次加载需要一点时间';retry.hidden=false},16000);
  function fail(){
    clearTimeout(delay);
    label.textContent=navigator.onLine?'加载中断，请重试':'网络未连接，请联网后重试';
@@ -80,7 +83,26 @@
        }
        clearTimeout(delay);
        window.removeEventListener('error',onError,true);window.removeEventListener('offline',fail);
-       requestAnimationFrame(function(){panel.remove()});
+       requestAnimationFrame(function(){
+          panel.remove();
+          if(document.getElementById('mview'))return;
+          // The arena has a separate set of textures. A cold remote connection
+          // can spend seconds here after the menu button has become disabled.
+          cc.director.on(cc.Director.EVENT_BEFORE_SCENE_LOADING,function(name){
+             if(name!=='Subway')return;
+             panel.classList.add('entering');
+             label.textContent='正在进入地铁广场…';
+             retry.hidden=true;
+             document.body.appendChild(panel);
+             window.addEventListener('offline',fail);
+             delay=setTimeout(function(){label.textContent='地图加载较慢，请检查网络';retry.hidden=false},16000);
+             cc.director.once(cc.Director.EVENT_AFTER_SCENE_LAUNCH,function(){
+                clearTimeout(delay);
+                window.removeEventListener('offline',fail);
+                panel.remove();
+             });
+          });
+       });
     }
     requestAnimationFrame(next);
  };
