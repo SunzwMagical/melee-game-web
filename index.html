@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+
+  <title>长夜街区 · 破阵</title>
+  <meta name="theme-color" content="#0b0d1a">
+  <meta name="description" content="竖屏近战生存试玩。拖动摇杆决定方向，迎敌连拍，蓄满影能释放影轮。">
+  <link rel="icon" href="data:,">
+
+  <!--http://www.html5rocks.com/en/mobile/mobifying/-->
+  <meta name="viewport"
+        content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,minimal-ui=true"/>
+
+  <!--https://developer.apple.com/library/safari/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html-->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- force webkit on 360 -->
+  <meta name="renderer" content="webkit"/>
+  <meta name="force-rendering" content="webkit"/>
+  <!-- force edge on IE -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+  <meta name="msapplication-tap-highlight" content="no">
+
+  <!-- force full screen on some browser -->
+  <meta name="full-screen" content="yes"/>
+  <meta name="x5-fullscreen" content="true"/>
+  <meta name="360-fullscreen" content="true"/>
+
+  <!--fix fireball/issues/3568 -->
+  <!--<meta name="browsermode" content="application">-->
+  <meta name="x5-page-mode" content="app">
+
+  <!--<link rel="apple-touch-icon" href=".png" />-->
+  <!--<link rel="apple-touch-icon-precomposed" href=".png" />-->
+
+  <link rel="stylesheet" type="text/css" href="style.css"/>
+
+<meta name="motion-preview" content="./motions.html">
+</head>
+<body>
+<style>
+#arrival{position:fixed;inset:0;z-index:100;display:grid;place-content:center;background:radial-gradient(ellipse at 50% 48%,#271b3f 0%,#100f23 35%,#080b14 75%);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#f1eafb;text-align:center;padding:24px;touch-action:manipulation}
+#arrival strong{display:block;font-size:3.6rem;line-height:1.12;font-style:italic;letter-spacing:.12em;color:#fff3da;transform:skew(-5deg)}
+#arrival strong::after{content:"";display:block;background:#d63342;height:6px;margin:-1px auto 28px;width:8.9rem;transform:skew(-35deg) rotate(-4deg)}
+#arrival span{display:block;color:#c9bddc;letter-spacing:.08em;margin:0 0 9px}
+#arrival i{display:block;position:relative;overflow:hidden;width:196px;height:3px;margin:16px auto;background:#403452}
+#arrival i::after{content:"";position:absolute;inset:0 auto 0 0;background:#d4aaff;width:46%;animation:travel 1.5s ease-in-out infinite alternate}
+#arrival button{font:inherit;background:#d9baff;border:none;color:#191028;padding:.45em 1.7em;border-radius:.45em;margin-top:12px;cursor:pointer}
+@keyframes travel{to{transform:translateX(118%)}}
+@media(prefers-reduced-motion:reduce){#arrival i::after{animation:none;width:100%}}
+</style>
+<section id="arrival" role="status" aria-live="polite">
+ <div><span>长 夜 街 区</span><strong>破阵</strong><div id="load-message">正在载入街区…</div><i></i><button type="button" hidden>重新加载</button></div>
+</section>
+<script>
+(function(){
+ const panel=document.getElementById('arrival'),label=document.getElementById('load-message'),retry=panel.querySelector('button');
+ retry.onclick=function(){location.reload()};
+ if(location.pathname.endsWith('motions.html'))label.textContent='正在载入角色…';
+ const delay=setTimeout(function(){label.textContent='首次加载需要一点时间';retry.hidden=false},16000);
+ function fail(){
+   clearTimeout(delay);
+   label.textContent=navigator.onLine?'加载中断，请重试':'网络未连接，请联网后重试';
+   retry.hidden=false;
+ }
+ function onError(e){if(e.target instanceof HTMLScriptElement)fail()}
+ window.addEventListener('error',onError,true);
+ window.addEventListener('offline',fail);
+ window.onGameError=function(err){console.error(err);fail()};
+ window.onGameEngine=function(cc){
+    function next(){
+       const scene=cc.director.getScene();
+       if(!scene||scene.name!=='MainMenu'||!scene.getChildByName('Canvas')||
+          (document.getElementById('mview')&&!document.body.classList.contains('view-ready'))){
+          requestAnimationFrame(next);return;
+       }
+       clearTimeout(delay);
+       window.removeEventListener('error',onError,true);window.removeEventListener('offline',fail);
+       requestAnimationFrame(function(){panel.remove()});
+    }
+    requestAnimationFrame(next);
+ };
+})();
+</script>
+
+  <div id="GameDiv" cc_exact_fit_screen="false">
+      <div id="Cocos3dGameContainer">
+        <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
+      </div>
+    </div>
+  
+
+<!-- Polyfills bundle. -->
+
+<script src="src/polyfills.bundle.js" charset="utf-8"> </script>
+
+
+<!-- SystemJS support. -->
+<script src="src/system.bundle.js" charset="utf-8"> </script>
+
+<!-- Import map -->
+<script src="src/import-map.json" type="systemjs-importmap" charset="utf-8"> </script>
+
+<script>
+    System.import('./index.js').then(function(){return System.import('cc')}).then(window.onGameEngine).catch(window.onGameError)
+</script>
+
+</body>
+</html>

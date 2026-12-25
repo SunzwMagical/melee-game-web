@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+
+  <title>超级耿鬼 · 动作预览</title>
+  <meta name="theme-color" content="#0b0d1a">
+  <meta name="description" content="竖屏近战生存试玩。拖动摇杆决定方向，迎敌连拍，蓄满影能释放影轮。">
+  <link rel="icon" href="data:,">
+
+  <!--http://www.html5rocks.com/en/mobile/mobifying/-->
+  <meta name="viewport"
+        content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,minimal-ui=true"/>
+
+  <!--https://developer.apple.com/library/safari/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html-->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- force webkit on 360 -->
+  <meta name="renderer" content="webkit"/>
+  <meta name="force-rendering" content="webkit"/>
+  <!-- force edge on IE -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+  <meta name="msapplication-tap-highlight" content="no">
+
+  <!-- force full screen on some browser -->
+  <meta name="full-screen" content="yes"/>
+  <meta name="x5-fullscreen" content="true"/>
+  <meta name="360-fullscreen" content="true"/>
+
+  <!--fix fireball/issues/3568 -->
+  <!--<meta name="browsermode" content="application">-->
+  <meta name="x5-page-mode" content="app">
+
+  <!--<link rel="apple-touch-icon" href=".png" />-->
+  <!--<link rel="apple-touch-icon-precomposed" href=".png" />-->
+
+  <link rel="stylesheet" type="text/css" href="style.css"/>
+
+<meta name="motion-preview" content="./motions.html">
+</head>
+<body>
+<style>
+#arrival{position:fixed;inset:0;z-index:100;display:grid;place-content:center;background:radial-gradient(ellipse at 50% 48%,#271b3f 0%,#100f23 35%,#080b14 75%);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#f1eafb;text-align:center;padding:24px;touch-action:manipulation}
+#arrival strong{display:block;font-size:3.6rem;line-height:1.12;font-style:italic;letter-spacing:.12em;color:#fff3da;transform:skew(-5deg)}
+#arrival strong::after{content:"";display:block;background:#d63342;height:6px;margin:-1px auto 28px;width:8.9rem;transform:skew(-35deg) rotate(-4deg)}
+#arrival span{display:block;color:#c9bddc;letter-spacing:.08em;margin:0 0 9px}
+#arrival i{display:block;position:relative;overflow:hidden;width:196px;height:3px;margin:16px auto;background:#403452}
+#arrival i::after{content:"";position:absolute;inset:0 auto 0 0;background:#d4aaff;width:46%;animation:travel 1.5s ease-in-out infinite alternate}
+#arrival button{font:inherit;background:#d9baff;border:none;color:#191028;padding:.45em 1.7em;border-radius:.45em;margin-top:12px;cursor:pointer}
+@keyframes travel{to{transform:translateX(118%)}}
+@media(prefers-reduced-motion:reduce){#arrival i::after{animation:none;width:100%}}
+</style>
+<section id="arrival" role="status" aria-live="polite">
+ <div><span>长 夜 街 区</span><strong>破阵</strong><div id="load-message">正在载入街区…</div><i></i><button type="button" hidden>重新加载</button></div>
+</section>
+<script>
+(function(){
+ const panel=document.getElementById('arrival'),label=document.getElementById('load-message'),retry=panel.querySelector('button');
+ retry.onclick=function(){location.reload()};
+ if(location.pathname.endsWith('motions.html'))label.textContent='正在载入角色…';
+ const delay=setTimeout(function(){label.textContent='首次加载需要一点时间';retry.hidden=false},16000);
+ function fail(){
+   clearTimeout(delay);
+   label.textContent=navigator.onLine?'加载中断，请重试':'网络未连接，请联网后重试';
+   retry.hidden=false;
+ }
+ function onError(e){if(e.target instanceof HTMLScriptElement)fail()}
+ window.addEventListener('error',onError,true);
+ window.addEventListener('offline',fail);
+ window.onGameError=function(err){console.error(err);fail()};
+ window.onGameEngine=function(cc){
+    function next(){
+       const scene=cc.director.getScene();
+       if(!scene||scene.name!=='MainMenu'||!scene.getChildByName('Canvas')||
+          (document.getElementById('mview')&&!document.body.classList.contains('view-ready'))){
+          requestAnimationFrame(next);return;
+       }
+       clearTimeout(delay);
+       window.removeEventListener('error',onError,true);window.removeEventListener('offline',fail);
+       requestAnimationFrame(function(){panel.remove()});
+    }
+    requestAnimationFrame(next);
+ };
+})();
+</script>
+
+  <div id="GameDiv" cc_exact_fit_screen="false">
+      <div id="Cocos3dGameContainer">
+        <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
+      </div>
+    </div>
+  
+
+<!-- Polyfills bundle. -->
+
+<script src="src/polyfills.bundle.js" charset="utf-8"> </script>
+
+
+<!-- SystemJS support. -->
+<script src="src/system.bundle.js" charset="utf-8"> </script>
+
+<!-- Import map -->
+<script src="src/import-map.json" type="systemjs-importmap" charset="utf-8"> </script>
+
+<script>
+    System.import('./index.js').then(function(){return System.import('cc')}).then(window.onGameEngine).catch(window.onGameError)
+</script>
+
+<style id="motion-styles">
+:root{color-scheme:dark;--violet:#d9bcff;--muted:#a7a8bc;--ink:#f6f4ff}
+#GameDiv{max-width:100%!important;position:fixed!important;inset:0;pointer-events:none}
+#GameCanvas{visibility:hidden}
+body.view-ready #GameCanvas{visibility:visible}
+#mview{position:fixed;inset:0;color:var(--ink);font:15px/1.35 "Microsoft YaHei",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:max(15px,env(safe-area-inset-top)) 18px max(21px,env(safe-area-inset-bottom));box-sizing:border-box;touch-action:manipulation;visibility:hidden}
+.view-ready #mview{visibility:visible}
+#mview>*{width:min(850px,100%);box-sizing:border-box}
+#mview header,#mview .row,#mview .btns,#mview .headtext{display:flex;align-items:center;gap:10px}
+#mview header{border-bottom:1px solid #ffffff22;padding-bottom:15px;justify-content:space-between}
+#mview h1{font-size:clamp(20px,3.5vw,31px);letter-spacing:1.5px;margin:0;text-align:left;font-weight:750}
+#mview small{font-size:12px;letter-spacing:1px;color:var(--muted)}
+#mview .num{font:600 13px Consolas,monospace;color:#0e0f1d;border-radius:5px;padding:5px 8px;background:var(--violet)}
+#mview .sub{text-align:left;margin-top:5px}
+#mview button,#mview a{font:600 15px "Microsoft YaHei",system-ui,sans-serif;border:none;border-radius:9px;color:var(--ink);background:#24283c;padding:10px 16px;cursor:pointer;white-space:nowrap;text-decoration:none}
+#mview button:not(.clip){min-height:41px;}
+#mview button:hover,#mview a:hover{background:#373650}
+#mview button:focus-visible,#mview a:focus-visible{outline:2px solid #f7d3ff;outline-offset:2px}
+#mview button[aria-pressed="true"]{background:#453565;color:#e8d6ff;box-shadow:inset 0 0 0 1px #a485f9}
+#mview #stage{position:relative;flex:1;min-height:0;cursor:pointer}
+#mview .tagline{position:absolute;top:11px;left:0;right:0;text-align:left;pointer-events:none}
+#mview .tagline code{font:600 14px Consolas,monospace;color:#dbb5ff}
+#mview .readout{font-family:Consolas,monospace;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#b7bed0;letter-spacing:.2px}
+#mview .hud{padding:16px 20px 18px;border:1px solid #998ac34a;border-radius:18px;background:#151827ed;backdrop-filter:blur(16px);text-align:left}
+#mview .row{justify-content:space-between}
+#mview .scrub{position:relative;width:100%;height:41px;display:flex;align-items:center}
+#mview input{-webkit-appearance:none;appearance:none;height:5px;position:relative;width:100%;border-radius:6px;margin:0;cursor:ew-resize;background:linear-gradient(90deg,#c39aff 0 var(--played),#44475c var(--played) 100%);touch-action:none}
+#mview input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;box-shadow:0 0 0 4px #ca9fff34;border-radius:50%;background:white}
+#mview .marks{position:absolute;inset:0 7px;pointer-events:none}
+#mview .marks b{position:absolute;top:8px;height:5px;width:2px;background:#f0c2ff}
+#mview #pause{background:#d9bdff;color:#151024;min-width:84px}
+#mview #clips{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:16px;padding-top:15px;border-top:1px solid #ffffff18}
+#mview button.clip{padding:10px 1px;background:transparent}
+#mview .clip small{display:block;font:12px Consolas,monospace;margin-top:4px;letter-spacing:0}
+#mview .clip[aria-pressed="true"] small{color:#c9b5fd}
+#mview .title{color:var(--ink);font-weight:650;font-size:17px}
+#mview #warning{color:#dfc0ff;font-size:12px}
+@media(max-width:680px){
+ #mview{padding-left:11px;padding-right:11px}
+ #mview header{padding:0 4px 10px}
+ #mview .hud{padding:12px 10px}
+ #mview #clips{grid-template-columns:repeat(12,1fr);gap:4px;padding-top:10px;margin-top:12px}
+ #mview button.clip{grid-column:span 3;padding:7px 1px}
+ #mview button.clip:nth-child(-n+3){grid-column:span 4}
+ #mview button,#mview a{padding:8px;font-size:14px}
+ #mview .row,#mview .btns{gap:4px}
+ #mview #pause{min-width:55px}
+ #mview .title{font-size:15px}
+ #mview .tagline{padding-left:5px}
+ #mview .clip small{font-size:11px}
+ #mview .readout{font-size:12px}
+ #mview #warning{display:block;margin-top:3px}
+}
+@media(max-width:360px){#mview button,#mview a{font-size:13px;padding:6px}}
+@media(max-height:560px) and (orientation:landscape){
+ #mview{padding:8px 14px;display:grid;grid-template-columns:1fr min(42%,400px);grid-template-rows:60px 1fr;gap:4px}
+ #mview header{grid-area:1 / 1;padding-bottom:5px}
+ #mview #stage{grid-area:2 / 1;height:100%;width:100%}
+ #mview .hud{grid-area:1 / 2 / 3 / 3;padding:8px 6px}
+ #mview button{font-size:12px;padding:5px}
+ #mview button:not(.clip){min-height:30px}
+ #mview .btns{gap:3px}
+ #mview #pause{min-width:44px}
+ #mview #clips{grid-template-columns:repeat(12,1fr);gap:4px;padding-top:6px;margin-top:6px}
+ #mview button.clip{grid-column:span 3;padding:6px 1px}
+ #mview button.clip:nth-child(-n+3){grid-column:span 4}
+}
+</style>
+<main id="mview">
+  <header><div><div class="headtext"><span class="num">094</span><h1>超级耿鬼</h1></div><div class="sub"><small>SPINE　/　原动作预览</small></div></div>
+    <a href="./index.html">进入游戏　›</a></header>
+  <section id="stage" aria-label="点按舞台暂停或播放">
+    <div class="tagline"><code id="clipname"></code>　<span id="warning"></span></div>
+  </section>
+  <section class="hud">
+    <div class="row"><div class="title" id="description"></div><span class="readout" id="clock"></span></div>
+    <div class="scrub"><input id="seek" type="range" aria-label="动画帧" min="0" max="110" step="1"><div class="marks" id="marks"></div></div>
+    <div class="row">
+      <div class="btns"><button id="prev" title="左方向键">上一帧</button><button id="pause" title="空格键">暂停</button><button id="next" title="右方向键">下一帧</button></div>
+      <div class="btns"><button id="rate" title="切换播放速度">1×</button><button id="flip" aria-pressed="false">镜像</button></div>
+    </div>
+    <nav id="clips" aria-label="动作"></nav>
+  </section>
+</main>
+<script>
+(async function openMotionViewer(){
+    const mode=new URLSearchParams(location.search).get('view')||'motions';
+    if (mode!=='motions') {
+        document.getElementById('mview').remove();
+        document.getElementById('motion-styles').remove();
+        document.title='长夜街区 · 破阵';
+        return;
+    }
+    document.title='094 · 超级耿鬼 · Spine 动作预览';
+    const cc=await System.import('cc'),d=cc.director,$=id=>document.getElementById(id);
+    const wait=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    let canvas;
+    while(!(canvas=d.getScene()?.getChildByName('Canvas'))?.getComponent('BladeMenu')?.armory)await wait();
+    const menu=canvas.getComponent('BladeMenu'),data=menu.megaData;
+    menu.enabled=false;
+    for(const child of canvas.children)if(!child.getComponent(cc.Camera))child.active=false;
+    const add=(p,name)=>{const n=new cc.Node(name);n.layer=canvas.layer;n.parent=p;return n};
+    const bg=add(canvas,'Studio').addComponent(cc.Graphics),n=add(canvas,'Mega094');
+    const rig=n.addComponent(cc.sp.Skeleton);rig.premultipliedAlpha=false;rig.skeletonData=data;rig.paused=true;
+    // Source names, labels and the visible extents of each original action.
+    const clips=[
+        ['win_loop','连拍','普攻 · 交替拍击',405,310,-12,90,[22,32,42,52,87]],
+        ['attack','影轮','大招 · 旋转突击',686,328,93,58,[30,35,40,45]],
+        ['skill2','夜陨','蓄力 · 双手重砸',952,696,136,23,[37,42,47,119,123,172,185,197,207]],
+        ['standby_loop','待机','待机',361,234,0,47,[]],
+        ['run_loop','移动','移动',352,226,0,54,[]],
+        ['hit','受击','受击',395,308,-10,56,[]],
+        ['skill1','暗涌','暗涌',914,555,219,65,[58,61,66,71,76,80,83]]
+    ];
+    const digits=n=>String(n).padStart(3,'0');
+    let clip,track,frame=0,frames=0,playing=true,mirror=1,rate=1,stamp=0,changed=true;
+    const paint=(r,g,b,a=255)=>new cc.Color(r,g,b,a);
+    function layout(){
+        if(!clip)return;
+        const w=cc.view.getVisibleSize(),st=$('stage').getBoundingClientRect(),rect=$('GameCanvas').getBoundingClientRect();
+        const x=w.width/rect.width,y=w.height/rect.height;
+        const cx=(st.left+st.width/2-rect.left-rect.width/2)*x,cy=(rect.top+rect.height/2-st.top-st.height/2-12)*y;
+        const size=Math.min((st.width-6)*x/clip[3],Math.max(20,st.height-34)*y/clip[4]);
+        n.setScale(size*mirror,size,1);n.setPosition(cx-clip[5]*size*mirror,cy-clip[6]*size);
+        bg.clear();bg.fillColor=paint(11,14,25);bg.rect(-w.width,-w.height,w.width*2,w.height*2);bg.fill();
+        const r=Math.min(st.height*y*.41,st.width*x*.4);
+        for(let i=0;i<12;i++){
+           bg.fillColor=paint(121,82,186,7);
+           bg.circle(cx,cy,r*(1.22-.067*i));bg.fill();
+        }
+        bg.strokeColor=paint(165,126,225,39);bg.lineWidth=x;
+        for(const k of [.87,1.10]){bg.circle(cx,cy,r*k);bg.stroke()}
+        bg.strokeColor=paint(184,160,213,51);
+        bg.moveTo(cx-r*1.1,n.position.y-15*size);bg.lineTo(cx+r*1.1,n.position.y-15*size);bg.stroke();
+    }
+    function play(value){playing=value;$('pause').textContent=playing?'暂停':'播放';stamp=0}
+    function draw(){
+        // Absolute seeks must not inherit the preceding clip's deformed vertices,
+        // slot colors or accumulated IK angles. Keep forward playback continuous.
+        if (!playing || frame/30 < track.trackTime-1e-6) rig.setToSetupPose();
+        track.trackTime=frame/30;rig.paused=false;rig.updateAnimation(0);rig.paused=true;
+        $('clock').textContent=digits(Math.floor(frame+.0001))+' / '+digits(frames)+'  ·  '+(frame/30).toFixed(2)+' s';
+        $('seek').value=Math.floor(frame+.0001);$('seek').style.setProperty('--played',100*frame/frames+'%');
+        changed=false;
+    }
+    function select(c){
+        clip=c;rig.clearTracks();track=rig.setAnimation(0,c[0],false);
+        frame=0;frames=Math.round(track.animationEnd*30);
+        $('seek').max=frames;$('clipname').textContent=c[0]+'　·　'+(frames/30).toFixed(2)+' s';
+        $('warning').textContent=c[0].startsWith('skill')?'原动画含亮光闪烁':'';
+        $('description').textContent=c[2];$('marks').replaceChildren();
+        for(const t of c[7]){const b=document.createElement('b');b.style.left=100*t/frames+'%';$('marks').appendChild(b)}
+        for(const other of clips)$(other[0]).setAttribute('aria-pressed',String(other===c));
+        layout();play(true);draw();
+    }
+    for(const c of clips){
+        const b=document.createElement('button');b.className='clip';b.id=c[0];b.textContent=c[1];
+        const small=document.createElement('small');small.textContent=c[0].replace('_loop','');b.appendChild(small);
+        b.onclick=()=>select(c);$('clips').appendChild(b);
+    }
+    function seek(t){play(false);frame=Math.min(frames,Math.max(0,t));changed=true;draw()}
+    $('seek').oninput=e=>seek(+e.target.value);
+    $('prev').onclick=()=>seek(Math.ceil(frame-.0001)-1);$('next').onclick=()=>seek(Math.floor(frame+.0001)+1);
+    $('stage').onclick=$('pause').onclick=()=>play(!playing);
+    $('flip').onclick=()=>{mirror=-mirror;$('flip').setAttribute('aria-pressed',String(mirror<0));layout()};
+    $('rate').onclick=()=>{rate=rate===1?.5:rate===.5?.25:1;$('rate').textContent=rate+'×'};
+    document.addEventListener('keydown',e=>{
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.code==='Space'){
+            e.preventDefault();
+            $(e.key==='ArrowLeft'?'prev':e.key==='ArrowRight'?'next':'pause').click();
+        }
+    });
+    select(clips.find(c=>c[0]===location.hash.slice(1))||clips[0]);
+    d.on(cc.Director.EVENT_BEFORE_UPDATE,()=>{
+        const now=performance.now();
+        if(playing){
+            if(stamp)frame=(frame+Math.min(80,now-stamp)*.03*rate)%frames;
+            stamp=now;changed=true;
+        }
+        if(changed)draw();
+    });
+    const schedule=()=>{requestAnimationFrame(()=>requestAnimationFrame(layout))};
+    new ResizeObserver(schedule).observe($('stage'));
+    cc.view.on('canvas-resize',schedule);
+    document.body.classList.add('view-ready');schedule();
+})().catch(e=>{console.error(e);const p=document.createElement('p');p.textContent='动作加载失败，'+e.message;document.body.appendChild(p)});
+</script>
+
+</body>
+</html>
